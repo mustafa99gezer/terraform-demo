@@ -25,5 +25,3 @@ kubeconfig*
 .vscode/
 .idea/
 .DS_Store
-EOF
-cp .gitignore .dockerignore

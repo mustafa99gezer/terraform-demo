@@ -43,6 +43,30 @@ jobs:
           tags: |
             type=sha
             type=raw,value=latest
+      - name: Build image for smoke test
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: smoke-test:ci
+          cache-from: type=gha
+
+      - name: Smoke test
+        run: |
+          docker run -d -p 8000:8000 --name smoke smoke-test:ci
+          for i in $(seq 1 15); do
+            if curl -fs http://localhost:8000/health; then
+              echo "Smoke test passed"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Smoke test failed"
+          docker logs smoke
+          exit 1
+      
+      
       - uses: docker/build-push-action@v6
         with:
           context: .
